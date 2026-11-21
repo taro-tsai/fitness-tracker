@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fav-1",
+    "name": "超商舒肥雞胸肉 (1包)",
+    "carbs": 1.0,
+    "protein": 24.0,
+    "fat": 2.0,
+    "calories": 118,
+    "category": "protein",
+    "serving": "120g"
+  },
+  {
+    "id": "fav-2",
+    "name": "超商茶葉蛋 (1顆)",
+    "carbs": 1.2,
+    "protein": 7.0,
+    "fat": 5.0,
+    "calories": 78,
+    "category": "protein",
+    "serving": "1顆"
+  },
+  {
+    "id": "fav-3",
+    "name": "乳清蛋白飲 (1份)",
+    "carbs": 2.5,
+    "protein": 25.0,
+    "fat": 1.5,
+    "calories": 123,
+    "category": "supplement",
+    "serving": "35g"
+  },
+  {
+    "id": "fav-4",
+    "name": "烤地瓜 (約150g)",
+    "carbs": 42.0,
+    "protein": 2.0,
+    "fat": 0.5,
+    "calories": 180,
+    "category": "carbs",
+    "serving": "150g"
+  },
+  {
+    "id": "fav-5",
+    "name": "無糖高纖豆漿 (1瓶)",
+    "carbs": 10.5,
+    "protein": 14.0,
+    "fat": 6.0,
+    "calories": 152,
+    "category": "combo",
+    "serving": "450ml"
+  },
+  {
+    "id": "fav-6",
+    "name": "香蕉 (中等 1根)",
+    "carbs": 26.0,
+    "protein": 1.2,
+    "fat": 0.3,
+    "calories": 105,
+    "category": "carbs",
+    "serving": "1根"
+  }
+]

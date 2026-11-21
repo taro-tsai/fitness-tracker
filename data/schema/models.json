@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FitnessDietTrackerModels",
+  "definitions": {
+    "FoodItem": {
+      "type": "object",
+      "required": ["id", "name", "carbs", "protein", "fat", "calories"],
+      "properties": {
+        "id": { "type": "string", "description": "唯一識別碼，格式為 food-{timestamp}-{random}" },
+        "name": { "type": "string", "description": "食物品項名稱" },
+        "carbs": { "type": "number", "minimum": 0, "description": "碳水化合物 (公克 g)" },
+        "protein": { "type": "number", "minimum": 0, "description": "蛋白質 (公克 g)" },
+        "fat": { "type": "number", "minimum": 0, "description": "脂肪 (公克 g)" },
+        "calories": { "type": "integer", "minimum": 0, "description": "總熱量 (大卡 kcal)，公式：碳水×4 + 蛋白×4 + 脂×9" },
+        "notes": { "type": "string", "description": "備註說明（如份量、去皮、少油等）" },
+        "addedAt": { "type": "string", "format": "date-time", "description": "加入時間戳記" }
+      }
+    },
+    "DayLog": {
+      "type": "object",
+      "description": "單日三餐飲食紀錄",
+      "properties": {
+        "breakfast": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } },
+        "lunch": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } },
+        "dinner": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } }
+      }
+    },
+    "Targets": {
+      "type": "object",
+      "required": ["carbs", "protein", "fat"],
+      "properties": {
+        "carbs": { "type": "number", "minimum": 0, "description": "每日目標碳水 (g)" },
+        "protein": { "type": "number", "minimum": 0, "description": "每日目標蛋白質 (g)" },
+        "fat": { "type": "number", "minimum": 0, "description": "每日目標脂肪 (g)" }
+      }
+    },
+    "FavoriteItem": {
+      "type": "object",
+      "required": ["id", "name", "carbs", "protein", "fat", "calories"],
+      "properties": {
+        "id": { "type": "string", "description": "常用食物 ID，格式為 fav-{timestamp}" },
+        "name": { "type": "string", "description": "食物名稱" },
+        "carbs": { "type": "number", "description": "碳水 (g)" },
+        "protein": { "type": "number", "description": "蛋白質 (g)" },
+        "fat": { "type": "number", "description": "脂肪 (g)" },
+        "calories": { "type": "integer", "description": "熱量 (kcal)" }
+      }
+    }
+  }
+}
