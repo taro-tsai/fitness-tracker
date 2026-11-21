@@ -108,6 +108,18 @@ export default function App() {
           onQuickAddFavorite={handleQuickAddFavorite}
         />
 
+        {/* 點心 / 加餐 */}
+        <MealSection
+          mealType="snack"
+          items={currentDayMeals.snack}
+          totals={mealTotals.snack}
+          favorites={favorites}
+          onOpenAddModal={handleOpenAddModal}
+          onOpenVisionModal={handleOpenVisionModal}
+          onRemoveItem={removeFoodItem}
+          onQuickAddFavorite={handleQuickAddFavorite}
+        />
+
         {/* 底部健身新手小提示卡片 */}
         <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 text-xs text-emerald-900 flex items-start gap-3 mt-6">
           <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">

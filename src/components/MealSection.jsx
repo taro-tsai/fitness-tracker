@@ -6,6 +6,7 @@ import {
   Sun, 
   Sunrise, 
   Moon, 
+  Cookie,
   Sparkles,
   Zap
 } from 'lucide-react';
@@ -34,6 +35,14 @@ const MEAL_CONFIG = {
     iconColor: 'text-indigo-500',
     borderColor: 'border-indigo-200/80',
     badgeBg: 'bg-indigo-100 text-indigo-800',
+  },
+  snack: {
+    title: '點心 / 加餐',
+    icon: Cookie,
+    gradient: 'from-fuchsia-500/10 to-pink-500/10',
+    iconColor: 'text-fuchsia-500',
+    borderColor: 'border-fuchsia-200/80',
+    badgeBg: 'bg-fuchsia-100 text-fuchsia-800',
   },
 };
 

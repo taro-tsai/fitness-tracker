@@ -5,6 +5,7 @@ const MEAL_NAMES = {
   breakfast: '早餐',
   lunch: '午餐',
   dinner: '晚餐',
+  snack: '點心 / 加餐',
 };
 
 export default function AddFoodModal({ isOpen, onClose, mealType, onAddFood }) {

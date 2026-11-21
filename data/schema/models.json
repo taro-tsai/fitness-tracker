@@ -18,11 +18,12 @@
     },
     "DayLog": {
       "type": "object",
-      "description": "單日三餐飲食紀錄",
+      "description": "單日三餐與點心飲食紀錄",
       "properties": {
         "breakfast": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } },
         "lunch": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } },
-        "dinner": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } }
+        "dinner": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } },
+        "snack": { "type": "array", "items": { "$ref": "#/definitions/FoodItem" } }
       }
     },
     "Targets": {

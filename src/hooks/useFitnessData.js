@@ -84,15 +84,15 @@ export function useFitnessData() {
     localStorage.setItem(STORAGE_KEYS.API_KEY, apiKey);
   }, [apiKey]);
 
-  // 當前日期的餐點資料
+  // 當前日期的餐點資料（支援早中晚＋點心加餐，具備向後相容性）
   const currentDayMeals = useMemo(() => {
-    return (
-      logs[currentDate] || {
-        breakfast: [],
-        lunch: [],
-        dinner: [],
-      }
-    );
+    const day = logs[currentDate] || {};
+    return {
+      breakfast: day.breakfast || [],
+      lunch: day.lunch || [],
+      dinner: day.dinner || [],
+      snack: day.snack || [],
+    };
   }, [logs, currentDate]);
 
   // 計算每餐小計與全天總計
@@ -112,12 +112,13 @@ export function useFitnessData() {
     const bTotal = calcSubtotal(currentDayMeals.breakfast);
     const lTotal = calcSubtotal(currentDayMeals.lunch);
     const dTotal = calcSubtotal(currentDayMeals.dinner);
+    const sTotal = calcSubtotal(currentDayMeals.snack);
 
     const dTotals = {
-      carbs: Math.round((bTotal.carbs + lTotal.carbs + dTotal.carbs) * 10) / 10,
-      protein: Math.round((bTotal.protein + lTotal.protein + dTotal.protein) * 10) / 10,
-      fat: Math.round((bTotal.fat + lTotal.fat + dTotal.fat) * 10) / 10,
-      calories: Math.round(bTotal.calories + lTotal.calories + dTotal.calories),
+      carbs: Math.round((bTotal.carbs + lTotal.carbs + dTotal.carbs + sTotal.carbs) * 10) / 10,
+      protein: Math.round((bTotal.protein + lTotal.protein + dTotal.protein + sTotal.protein) * 10) / 10,
+      fat: Math.round((bTotal.fat + lTotal.fat + dTotal.fat + sTotal.fat) * 10) / 10,
+      calories: Math.round(bTotal.calories + lTotal.calories + dTotal.calories + sTotal.calories),
     };
 
     return {
@@ -125,6 +126,7 @@ export function useFitnessData() {
         breakfast: bTotal,
         lunch: lTotal,
         dinner: dTotal,
+        snack: sTotal,
       },
       dailyTotals: dTotals,
     };
