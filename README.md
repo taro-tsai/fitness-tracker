@@ -1,5 +1,7 @@
 # 健身飲食紀錄 — 個人宏量營養與熱量追蹤系統
 
+> 🌐 **免開電腦線上網址 (GitHub Pages)**：[https://taro-tsai.github.io/fitness-tracker/](https://taro-tsai.github.io/fitness-tracker/)
+
 資料來源：使用者手動輸入、常用食物庫、Google Gemini Vision 雙模圖片辨識。目標是讓健身新手清晰掌握每日碳水、蛋白質、脂肪攝取與熱量赤字/盈餘，建立系統性飲食控制習慣。
 
 ## 目錄說明

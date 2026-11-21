@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  base: '/fitness-tracker/',
   plugins: [react(), tailwindcss()],
   server: {
     host: true, // 開放同 Wi-Fi 區域網路存取 (手機可連線)
