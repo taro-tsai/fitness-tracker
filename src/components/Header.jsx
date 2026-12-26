@@ -7,10 +7,20 @@ import {
   Flame, 
   Beef, 
   Wheat, 
-  Droplet 
+  Droplet,
+  Dumbbell,
+  Wallet
 } from 'lucide-react';
 
+const TABS = [
+  { id: 'calories', label: '熱量計算', icon: Flame },
+  { id: 'workout', label: '健身菜單', icon: Dumbbell },
+  { id: 'expense', label: '每天記帳', icon: Wallet },
+];
+
 export default function Header({ 
+  activeTab,
+  onChangeTab,
   currentDate, 
   isToday, 
   goToToday, 
@@ -29,7 +39,7 @@ export default function Header({
   const fPercent = targets.fat > 0 ? Math.min(100, Math.round((dailyTotals.fat / targets.fat) * 100)) : 0;
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <header className="bg-white border-b border-slate-200 shadow-xs">
       <div className="max-w-3xl mx-auto px-4 py-3">
         {/* 最頂部：標題與設定按鈕 */}
         <div className="flex items-center justify-between mb-3">
@@ -37,7 +47,7 @@ export default function Header({
             <span className="text-2xl">💪</span>
             <div>
               <h1 className="text-lg font-bold text-slate-800 leading-tight">健身飲食紀錄</h1>
-              <p className="text-xs text-slate-500">新手宏量營養素與熱量追蹤</p>
+              <p className="text-xs text-slate-500">熱量追蹤 · 健身菜單 · 每天記帳</p>
             </div>
           </div>
           
@@ -51,8 +61,34 @@ export default function Header({
           </button>
         </div>
 
-        {/* 日期切換列 */}
-        <div className="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-2 py-1.5 mb-3">
+        {/* 分頁切換列 */}
+        <nav className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-3">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onChangeTab(tab.id)}
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* 以下日期切換列與儀表板僅在「熱量計算」分頁顯示 */}
+        {activeTab === 'calories' && (
+          <>
+            {/* 日期切換列 */}
+            <div className="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-2 py-1.5 mb-3">
           <button
             onClick={() => changeDateByOffset(-1)}
             className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-white active:bg-slate-200 rounded-lg transition-all cursor-pointer"
@@ -190,6 +226,8 @@ export default function Header({
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
     </header>
   );
