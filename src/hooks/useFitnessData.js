@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import defaultPresets from '../../data/presets/default_foods.json';
+import { supabase } from '../services/supabase';
 
 const STORAGE_KEYS = {
   LOGS: 'fitness_diet_logs_v1',
@@ -25,8 +26,12 @@ const DEFAULT_TARGETS = {
   fat: 50,      // 脂肪目標 (g)
 };
 
-export function useFitnessData() {
+export function useFitnessData(user = null) {
   const [currentDate, setCurrentDate] = useState(() => getLocalDateString());
+  const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'syncing' | 'synced' | 'error'
+  const [lastSyncedAt, setLastSyncedAt] = useState('');
+  const isHydratingRef = useRef(false);
+  const saveTimerRef = useRef(null);
 
   // 1. 每日飲食紀錄：{ "2026-11-21": { breakfast: [], lunch: [], dinner: [] } }
   const [logs, setLogs] = useState(() => {
@@ -83,6 +88,103 @@ export function useFitnessData() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.API_KEY, apiKey);
   }, [apiKey]);
+
+  // Helper: 儲存到 Supabase 雲端
+  const saveToCloud = useCallback(async (userId, nextLogs, nextTargets, nextFavorites) => {
+    setSyncStatus('syncing');
+    const { error } = await supabase
+      .from('user_fitness_data')
+      .upsert({
+        user_id: userId,
+        logs: nextLogs,
+        targets: nextTargets,
+        favorites: nextFavorites,
+        updated_at: new Date().toISOString(),
+      });
+
+    if (error) {
+      console.error('Supabase sync error:', error);
+      setSyncStatus('error');
+      throw error;
+    }
+
+    const now = new Date();
+    setLastSyncedAt(
+      `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+    );
+    setSyncStatus('synced');
+  }, []);
+
+  // 登入時從 Supabase 載入雲端資料
+  useEffect(() => {
+    if (!user) {
+      setSyncStatus('idle');
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      setSyncStatus('syncing');
+      isHydratingRef.current = true;
+      try {
+        const { data, error } = await supabase
+          .from('user_fitness_data')
+          .select('logs, targets, favorites')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (cancelled) return;
+        if (error) throw error;
+
+        if (data) {
+          if (data.logs) setLogs(data.logs);
+          if (data.targets) setTargets(data.targets);
+          if (Array.isArray(data.favorites) && data.favorites.length > 0) {
+            setFavorites(data.favorites);
+          }
+          const now = new Date();
+          setLastSyncedAt(
+            `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+          );
+          setSyncStatus('synced');
+        } else {
+          // 首次登入：直接將目前本機資料初始化到雲端
+          await saveToCloud(user.id, logs, targets, favorites);
+        }
+      } catch (err) {
+        console.error('Supabase load error:', err);
+        if (!cancelled) setSyncStatus('error');
+      } finally {
+        setTimeout(() => {
+          isHydratingRef.current = false;
+        }, 150);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  // 已登入且資料變更時，自動延遲 600ms 同步回 Supabase
+  useEffect(() => {
+    if (!user || isHydratingRef.current) return;
+
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      saveToCloud(user.id, logs, targets, favorites).catch(() => {});
+    }, 600);
+
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, [user?.id, logs, targets, favorites, saveToCloud]);
+
+  // 手動將本機資料合併匯入雲端
+  const importLocalToCloud = async () => {
+    if (!user) throw new Error('請先登入帳號');
+    await saveToCloud(user.id, logs, targets, favorites);
+  };
 
   // 當前日期的餐點資料（支援早中晚＋點心加餐，具備向後相容性）
   const currentDayMeals = useMemo(() => {
@@ -267,5 +369,8 @@ export function useFitnessData() {
     removeFavorite,
     updateTargets,
     clearDayLogs,
+    syncStatus,
+    lastSyncedAt,
+    importLocalToCloud,
   };
 }

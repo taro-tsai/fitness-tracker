@@ -1,13 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import MealSection from './components/MealSection';
 import AddFoodModal from './components/AddFoodModal';
 import ImageVisionModal from './components/ImageVisionModal';
 import SettingsModal from './components/SettingsModal';
+import AuthModal from './components/AuthModal';
 import { useFitnessData } from './hooks/useFitnessData';
+import { supabase } from './services/supabase';
 import { Plus, Camera, Sparkles, Dumbbell, Wallet } from 'lucide-react';
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // 監聽 Supabase 登入狀態
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
   const {
     currentDate,
     isToday,
@@ -29,7 +47,10 @@ export default function App() {
     removeFavorite,
     updateTargets,
     clearDayLogs,
-  } = useFitnessData();
+    syncStatus,
+    lastSyncedAt,
+    importLocalToCloud,
+  } = useFitnessData(user);
 
   // 分頁狀態：calories (熱量計算) | workout (健身菜單) | expense (每天記帳)
   const [activeTab, setActiveTab] = useState('calories');
@@ -73,6 +94,9 @@ export default function App() {
         dailyTotals={dailyTotals}
         remaining={remaining}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
+        user={user}
+        syncStatus={syncStatus}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
       />
 
       {/* 主要內容區 */}
@@ -194,6 +218,15 @@ export default function App() {
         favorites={favorites}
         onRemoveFavorite={removeFavorite}
         onClearDayLogs={clearDayLogs}
+      />
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        user={user}
+        syncStatus={syncStatus}
+        lastSyncedAt={lastSyncedAt}
+        onImportLocalData={importLocalToCloud}
       />
     </div>
   );

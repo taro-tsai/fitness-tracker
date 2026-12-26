@@ -9,7 +9,9 @@ import {
   Wheat, 
   Droplet,
   Dumbbell,
-  Wallet
+  Wallet,
+  Cloud,
+  User
 } from 'lucide-react';
 
 const TABS = [
@@ -30,7 +32,10 @@ export default function Header({
   targetCalories, 
   dailyTotals, 
   remaining, 
-  onOpenSettings 
+  onOpenSettings,
+  user,
+  syncStatus,
+  onOpenAuth
 }) {
   // 計算百分比（上限 100% 避免進度條爆掉，但在數值中如實呈現）
   const calPercent = targetCalories > 0 ? Math.min(100, Math.round((dailyTotals.calories / targetCalories) * 100)) : 0;
@@ -51,14 +56,33 @@ export default function Header({
             </div>
           </div>
           
-          <button
-            onClick={onOpenSettings}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-lg transition-colors cursor-pointer"
-            title="設定目標與 API Key"
-          >
-            <SettingsIcon className="w-4 h-4 text-slate-600" />
-            <span>設定</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={onOpenAuth}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                user
+                  ? 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80'
+                  : 'text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300'
+              }`}
+              title={user ? `已登入：${user.email}` : '登入以同步雲端資料'}
+            >
+              {user ? (
+                <Cloud className={`w-4 h-4 ${syncStatus === 'error' ? 'text-rose-500' : 'text-emerald-600'}`} />
+              ) : (
+                <User className="w-4 h-4 text-slate-600" />
+              )}
+              <span>{user ? (syncStatus === 'syncing' ? '同步中' : '已同步') : '登入'}</span>
+            </button>
+
+            <button
+              onClick={onOpenSettings}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-lg transition-colors cursor-pointer"
+              title="設定目標與 API Key"
+            >
+              <SettingsIcon className="w-4 h-4 text-slate-600" />
+              <span>設定</span>
+            </button>
+          </div>
         </div>
 
         {/* 分頁切換列 */}
